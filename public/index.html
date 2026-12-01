@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostFlix Laboratory – Multi-Server Hybrid Stream Interceptor & Diagnostics Suite</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="hls.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- TOP BRAND BANNER -->
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#111827; padding:14px 22px; border-radius:12px; border:1px solid #1f2937; margin-bottom:16px; box-shadow:0 4px 20px rgba(0,0,0,0.3);">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <span style="font-size:26px;">👻</span>
+                <div>
+                    <h2 style="margin:0; font-size:16px; font-weight:800; color:#fff; letter-spacing:0.3px;">GhostFlix Laboratory & Hybrid Playback Diagnostics Suite</h2>
+                    <span style="font-size:12px; color:#f43f5e; font-weight:600;">Dedicated GhostFlix + VidBolt 6-Server Interceptor & HEVC-Safe Testing Lab (ghostflix.st)</span>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span class="badge" style="background:rgba(244,63,94,0.2); border:1px solid rgba(244,63,94,0.5); color:#fb7185; font-size:11px; padding:4px 12px; border-radius:12px; font-weight:700;">
+                    6-SERVER HYBRID v1.0 (ORION · DRACULA · LUNA · QUANTUM · VEGA · CALLISTO)
+                </span>
+            </div>
+        </div>
+
+        <div id="labViewGhostflix" class="lab-view-panel">
+            <!-- 1. Top Navbar / Browser Status Header -->
+            <header class="navbar">
+                <div class="brand">
+                    <span class="logo-icon">🎬</span>
+                    <div class="brand-text">
+                        <h1>GhostFlix Hybrid Dashboard</h1>
+                        <span class="sub-title">Multi-Audio Adaptive HLS + HEVC-Filtered HTTP 206 Range MP4 Verification</span>
+                    </div>
+                </div>
+                <div class="header-status">
+                    <div class="status-badge" id="gf-browserStatusBadge">
+                        <span class="dot" id="gf-statusDot"></span>
+                        <span id="gf-statusText">CONNECTING...</span>
+                    </div>
+                    <div class="session-badge">
+                        <span id="gf-cookieCount">0</span> Cookies Persisted
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="gf-clearSessionBtn" title="Reset stored cookies">
+                        🗑️ Reset Session
+                    </button>
+                    <button class="btn btn-danger btn-sm" id="gf-topResetDashboardBtn" title="Full System Reset & Ready for New Link">
+                        🔄 Reset Lab
+                    </button>
+                </div>
+            </header>
+
+            <!-- Challenge Alert Banner -->
+            <div class="challenge-banner" id="gf-challengeBanner" style="display: none;">
+                <div class="banner-icon">🛡️</div>
+                <div class="banner-content">
+                    <strong>Browser Verification Required!</strong>
+                    <p id="gf-challengeMessage">A security verification screen was encountered. Please complete verification in the visible Chromium window.</p>
+                </div>
+                <div class="banner-pulse">Waiting for resolution...</div>
+            </div>
+
+            <!-- Target Fetch Bar -->
+            <section class="control-panel card">
+                <form id="gf-fetchForm" class="fetch-form">
+                    <div class="input-group">
+                        <span class="input-prefix">FETCH /</span>
+                        <input type="url" id="gf-targetUrl" placeholder="https://ghostflix.st/play?id=84773&type=tv" required value="https://ghostflix.st/play?id=84773&type=tv">
+                        <select id="gf-serverSelect" style="background:#0f172a; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:0 12px; font-size:0.85rem; font-weight:600; max-width:165px;">
+                            <option value="auto">⚡ Auto (Smart Best)</option>
+                            <option value="orion">⭐ Orion (HLS Multi)</option>
+                            <option value="dracula">🧛 Dracula (HLS Multi)</option>
+                            <option value="luna">🌙 Luna (HLS Adaptive)</option>
+                            <option value="quantum">⚛️ Quantum (HLS)</option>
+                            <option value="vega">✨ Vega (HLS)</option>
+                            <option value="callisto">🎥 Callisto (Direct MP4)</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary" id="gf-fetchBtn">
+                            <span id="gf-fetchBtnIcon">🚀</span> Intercept Stream
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="gf-resetDashboardBtn" title="Reset player, clear memory and test a new link">
+                            <span>🔄</span> Reset / New Test
+                        </button>
+                    </div>
+
+                    <!-- Quick Presets Across TV & Movies -->
+                    <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center;">
+                        <span style="font-size: 0.8rem; color: #94a3b8; font-weight: 600;">⚡ GhostFlix Presets (TV & Movies):</span>
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="document.getElementById('gf-targetUrl').value='https://ghostflix.st/play?id=84773&type=tv'">
+                            💍 Rings of Power S1E1 (84773 · TV)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="document.getElementById('gf-targetUrl').value='https://ghostflix.st/play?id=66732&type=tv'">
+                            👾 Stranger Things S1E1 (66732 · TV)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="document.getElementById('gf-targetUrl').value='https://ghostflix.st/play?id=1396&type=tv'">
+                            🧪 Breaking Bad S1E1 (1396 · TV)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="document.getElementById('gf-targetUrl').value='https://ghostflix.st/play?id=127532&type=tv'">
+                            ⚔️ Solo Leveling S1E1 (127532 · TV)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="document.getElementById('gf-targetUrl').value='https://ghostflix.st/play?id=157336&type=movie'">
+                            🌌 Interstellar (157336 · Movie)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="document.getElementById('gf-targetUrl').value='https://ghostflix.st/play?id=693134&type=movie'">
+                            🏜️ Dune: Part Two (693134 · Movie)
+                        </button>
+                        <button type="button" class="btn btn-secondary btn-xs" onclick="document.getElementById('gf-targetUrl').value='https://ghostflix.st/play?id=634649&type=movie'">
+                            🕷️ Spider-Man: NWH (634649 · Movie)
+                        </button>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="toggle-option">
+                            <input type="checkbox" id="gf-headedCheck">
+                            <span>Headed Browser (Visible Window)</span>
+                        </label>
+                        <label class="toggle-option">
+                            <input type="checkbox" id="gf-autoMediaCheck" checked>
+                            <span>Auto-Trigger Playback & Block Popups</span>
+                        </label>
+                        <label class="toggle-option">
+                            <input type="checkbox" id="gf-probeFallbackCheck" checked>
+                            <span>Auto-Expand HLS if Callisto is HEVC-only</span>
+                        </label>
+                        <div class="active-url-display">
+                            <span class="lbl">Active URL:</span>
+                            <span class="val" id="gf-activeUrlDisplay">about:blank</span>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Direct MP4 Multi-Language x Quality Manager -->
+            <section class="card" id="gf-mp4MatrixCard" style="display: none; border-color: rgba(16,185,129,0.4); background: linear-gradient(180deg, rgba(16,185,129,0.06), rgba(15,23,42,0.9));">
+                <div class="card-header">
+                    <div class="flex items-center gap-2">
+                        <h3>🌐 Direct MP4 Multi-Language & Quality Manager (Callisto Tracks)</h3>
+                        <span class="badge badge-success" id="gf-mp4MatrixSummary">0 Languages</span>
+                    </div>
+                    <div class="header-actions" style="display:flex; gap:8px; align-items:center;">
+                        <span class="text-hint">Pick Language -> Pick Quality (switches smoothly without losing timestamp!)</span>
+                        <button type="button" class="btn btn-secondary btn-xs" id="gf-copyMp4MatrixBtn">📋 Copy Language Matrix JSON</button>
+                    </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                    <div>
+                        <div style="font-size:12px; color:#94a3b8; font-weight:600; margin-bottom:6px;">1️⃣ CHOOSE AUDIO LANGUAGE (Direct MP4 Files):</div>
+                        <div id="gf-mp4LangPills" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                    </div>
+                    <div>
+                        <div style="font-size:12px; color:#94a3b8; font-weight:600; margin-bottom:6px;">2️⃣ CHOOSE VIDEO QUALITY FOR SELECTED LANGUAGE (<span id="gf-mp4SelectedLangLabel">-</span>):</div>
+                        <div id="gf-mp4QualityChips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Captured Resources Spotlight Card -->
+            <section class="media-spotlight card" id="gf-mediaSpotlightCard">
+                <div class="card-header">
+                    <div class="flex items-center gap-2">
+                        <h3>🎬 Captured Video & Audio Resources (GhostFlix)</h3>
+                        <span class="badge badge-success" id="gf-mediaStreamCount">0 Found</span>
+                    </div>
+                    <div class="header-actions">
+                        <span class="text-hint">HLS Multi-Audio & H.264 MP4 are prioritized above HEVC H.265</span>
+                    </div>
+                </div>
+                <div class="media-list" id="gf-mediaList">
+                    <div class="empty-state">No streaming media captured yet. Run a fetch operation above.</div>
+                </div>
+            </section>
+
+            <!-- 3 & 4. HYBRID PLAYBACK LAB (Core Section) -->
+            <section class="playback-lab card" id="gf-playbackLabSection">
+                <div class="card-header lab-header">
+                    <div class="lab-title">
+                        <span class="lab-icon">👻</span>
+                        <div>
+                            <h2>GHOSTFLIX HYBRID PLAYBACK LAB</h2>
+                            <span class="sub-title">Adaptive Hls.js (Orion/Dracula/Vega/Luna/Quantum) + Callisto HTTP 206 MP4 Engine</span>
+                        </div>
+                    </div>
+                    <div class="lab-actions">
+                        <label class="proxy-toggle">
+                            <input type="checkbox" id="gf-useProxyToggle" checked>
+                            <span>Use Streaming Proxy (Unwraps Disguised TS + Injects VidBolt Headers)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Lab Input & Test Bar -->
+                <div class="lab-input-bar">
+                    <input type="text" id="gf-labStreamUrl" placeholder="Paste or select an authorized stream URL (HLS master or Callisto H.264 MP4)..." class="lab-url-input">
+                    <button class="btn btn-success" id="gf-loadLabStreamBtn">
+                        ▶ Load & Play Stream
+                    </button>
+                    <button class="btn btn-primary" id="gf-copyActiveStreamBtn" title="Copy active stream URL for MaxPlay">
+                        📋 Copy Active Link
+                    </button>
+                    <button class="btn btn-secondary" id="gf-analyzeManifestBtn">
+                        🔍 Analyze Manifest
+                    </button>
+                </div>
+
+                <!-- Video Player & Playback Diagnostics Grid -->
+                <div class="lab-grid">
+                    <!-- Video Player Column -->
+                    <div class="player-container">
+                        <div class="video-wrapper">
+                            <video id="gf-labVideo" playsinline preload="auto" controls crossorigin="anonymous"></video>
+                            <audio id="gf-labAudio" preload="auto" style="display: none;"></audio>
+                            <div class="player-overlay" id="gf-playerOverlay">
+                                <div class="spinner" id="gf-playerSpinner" style="display: none;"></div>
+                                <div class="overlay-msg" id="gf-overlayMsg">Ready to load stream</div>
+                            </div>
+                        </div>
+
+                        <!-- Quality, Audio & Subtitle Track Selectors -->
+                        <div class="selectors-bar">
+                            <div class="selector-group">
+                                <label for="gf-qualitySelect">🎞️ Video Quality:</label>
+                                <select id="gf-qualitySelect" disabled>
+                                    <option value="-1">Auto (ABR)</option>
+                                </select>
+                            </div>
+                            <div class="selector-group">
+                                <label for="gf-audioSelect">🔊 Audio Track:</label>
+                                <select id="gf-audioSelect" disabled>
+                                    <option value="-1">Default (Auto)</option>
+                                </select>
+                            </div>
+                            <div class="selector-group">
+                                <label for="gf-subtitleSelect">💬 Subtitles:</label>
+                                <select id="gf-subtitleSelect" disabled>
+                                    <option value="-1">Disabled</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Single-Select Quality & Audio Language Control Suite -->
+                        <div class="selector-box-container">
+                            <div class="selector-box-card">
+                                <div class="selector-box-header">
+                                    <span class="selector-box-title">🎞️ Video Quality (Choose 1)</span>
+                                    <span class="proto-badge badge-blue" id="gf-protoQualityBadge">Auto (ABR Mode)</span>
+                                </div>
+                                <div class="selector-list" id="gf-protoQualityList">
+                                    <span class="proto-hint">Available qualities will appear when stream loads...</span>
+                                </div>
+                                <div class="proto-link-row" id="gf-protoQualityLinkRow" style="display: none;">
+                                    <span class="proto-link-label">Quality Link:</span>
+                                    <input type="text" readonly id="gf-protoQualityLinkInput" class="proto-link-input">
+                                    <button class="btn btn-secondary btn-xs" id="gf-copyQualityLinkBtn">📋 Copy</button>
+                                </div>
+                            </div>
+
+                            <div class="selector-box-card">
+                                <div class="selector-box-header">
+                                    <span class="selector-box-title">🔊 Audio Track (Choose 1)</span>
+                                    <span class="proto-badge badge-purple" id="gf-protoAudioBadge">Default Audio</span>
+                                </div>
+                                <div class="selector-list" id="gf-protoAudioList">
+                                    <span class="proto-hint">Available audio tracks will appear when stream loads...</span>
+                                </div>
+                                <div class="proto-link-row" id="gf-protoAudioLinkRow" style="display: none;">
+                                    <span class="proto-link-label">Audio Link:</span>
+                                    <input type="text" readonly id="gf-protoAudioLinkInput" class="proto-link-input">
+                                    <button class="btn btn-secondary btn-xs" id="gf-copyAudioLinkBtn">📋 Copy</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Precision Synchronization Bar -->
+                        <div class="proto-sync-bar">
+                            <div class="sync-status-group">
+                                <span class="sync-icon">🎯</span>
+                                <span class="sync-label">Video Resolution & Sync:</span>
+                                <span class="sync-status in-sync" id="gf-protoSyncStatus">Ready</span>
+                                <span class="text-xs text-muted" id="gf-protoDriftMs">(0x0 frame check)</span>
+                            </div>
+                            <div class="sync-time" id="gf-protoTimeReadout">00:00.000 / 00:00.000</div>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Playback Diagnostics Grid (10 Indicators) -->
+                    <div class="diagnostics-panel">
+                        <h4>📊 Playback Diagnostics (10 Indicators)</h4>
+                        <div class="diag-indicators-grid">
+                            <div class="diag-item" id="gf-diagPlaylistDetected">
+                                <span class="diag-dot"></span>
+                                <span class="diag-name">1. Stream Detected</span>
+                                <span class="diag-val">No</span>
+                            </div>
+                            <div class="diag-item" id="gf-diagPlaylistLoaded">
+                                <span class="diag-dot"></span>
+                                <span class="diag-name">2. Stream Loaded</span>
+                                <span class="diag-val">No</span>
+                            </div>
+                            <div class="diag-item" id="gf-diagManifestParsed">
+                                <span class="diag-dot"></span>
+                                <span class="diag-name">3. Format / Container</span>
+                                <span class="diag-val">No</span>
+                            </div>
+                            <div class="diag-item" id="gf-diagVideoVariants">
+                                <span class="diag-dot"></span>
+                                <span class="diag-name">4. Video Renditions</span>
+                                <span class="diag-val">0</span>
+                            </div>
+                            <div class="diag-item" id="gf-diagAudioTracks">
+                                <span class="diag-dot"></span>
+                                <span class="diag-name">5. Audio Tracks</span>
+                                <span class="diag-val">0</span>
+                            </div>
+                            <div class="diag-item" id="gf-diagVideoFrags">
+                                <span class="diag-dot"></span>
+                                <span class="diag-name">6. Video Fragments</span>
+                                <span class="diag-val">0 loaded</span>
+                            </div>
+                            <div class="diag-item" id="gf-diagAudioFrags">
+                                <span class="diag-dot"></span>
+                                <span class="diag-name">7. Audio Fragments</span>
+                                <span class="diag-val">0 loaded</span>
+                            </div>
+                            <div class="diag-item" id="gf-diagVideoDecoding">
+                                <span class="diag-dot"></span>
+                                <span class="diag-name">8. Hardware Decoding</span>
+                                <span class="diag-val">Waiting...</span>
+                            </div>
+                            <div class="diag-item" id="gf-diagAudioOutput">
+                                <span class="diag-dot"></span>
+                                <span class="diag-name">9. Audio Playback Active</span>
+                                <span class="diag-val">Inactive</span>
+                            </div>
+                            <div class="diag-item" id="gf-diagOverallStatus">
+                                <span class="diag-dot"></span>
+                                <span class="diag-name">10. Overall Status</span>
+                                <span class="diag-val font-bold">IDLE</span>
+                            </div>
+                        </div>
+
+                        <!-- Live Audio Level Meter -->
+                        <div class="audio-meter-box">
+                            <div class="meter-label">
+                                <span>Audio Signal Level (Web Audio API Real-time):</span>
+                                <span id="gf-audioLevelDb" class="font-mono">Mute / No Audio</span>
+                            </div>
+                            <div class="meter-bar-container">
+                                <div class="meter-bar-fill" id="gf-meterFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Troubleshooting Engine -->
+                <div class="troubleshoot-panel">
+                    <div class="troubleshoot-header">
+                        <h4>❓ GHOSTFLIX ARCHITECTURE & DIAGNOSTICS GUIDE</h4>
+                        <span class="text-xs text-muted">VidBolt 6-Server Resolution & HEVC Mitigation</span>
+                    </div>
+
+                    <div class="accordion-list">
+                        <details class="acc-item">
+                            <summary><strong>Why Callisto 4K/1080p English Sometimes Plays Black Screen (HEVC Trap)</strong> <span class="tag tag-warn">Critical Fix</span></summary>
+                            <div class="acc-body">
+                                <p>On titles like <em>The Rings of Power (84773)</em>, VidBolt's default <code>callisto</code> server serves <code>/resource/h265/*.mp4</code> marked <code>hevc: true</code> for English 4K/1080p. Desktop Chromium browsers play audio-only (<code>videoWidth === 0</code>) on H.265. Our laboratory automatically filters out HEVC and promotes <strong>Orion / Dracula / Vega H.264 HLS</strong> or <strong>Callisto H.264 MP4</strong>.</p>
+                            </div>
+                        </details>
+
+                        <details class="acc-item">
+                            <summary><strong>Disguised Segment Unwrapping & Rate-Limit Protection</strong> <span class="tag tag-warn">Proxy Pipe</span></summary>
+                            <div class="acc-body">
+                                <p><code>proxy.vidbolt.xyz/s/*.mp4</code> serves MPEG-TS segments labeled <code>image/jpeg</code>, and <code>img.rousav.tech</code> uses <code>.png</code> chunks. The lab proxy detects sync byte <code>0x47</code> and streams cleanly via <code>video/mp2t</code>, while genuine <code>hakunaymatata.com</code> MP4s receive full HTTP 206 Byte-Range seeking.</p>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Network Inspector & System Logs -->
+            <main class="grid-layout">
+                <div class="col-traffic card">
+                    <div class="card-header">
+                        <h3>🌐 Network Traffic Interceptor</h3>
+                        <div class="filter-pills" id="gf-trafficFilterPills">
+                            <button class="pill active" data-filter="all">All (<span id="gf-countAll">0</span>)</button>
+                            <button class="pill" data-filter="media">Media (<span id="gf-countMedia">0</span>)</button>
+                            <button class="pill" data-filter="blob">Blob (<span id="gf-countBlob">0</span>)</button>
+                            <button class="pill" data-filter="xhr">XHR/API (<span id="gf-countXhr">0</span>)</button>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="traffic-table" id="gf-trafficTable">
+                            <thead>
+                                <tr>
+                                    <th>Method</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>URL</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gf-trafficTableBody">
+                                <tr class="empty-row"><td colspan="4">No requests intercepted yet. Start a fetch above.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="col-preview card">
+                    <div class="card-header">
+                        <h3>🖥️ System Logs & Engine Events</h3>
+                        <button class="btn btn-secondary btn-sm" id="gf-clearLogsBtn">Clear Logs</button>
+                    </div>
+                    <div class="console-box" id="gf-consoleBox">
+                        <div class="log-line">[SYSTEM] GhostFlix Hybrid Playback Laboratory initialized. Ready for ghostflix.st links.</div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="dualTrackSync.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

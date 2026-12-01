@@ -1,0 +1,29 @@
+{
+  "name": "ghostflix-laboratory",
+  "version": "1.0.0",
+  "description": "GhostFlix Multi-Server Hybrid Stream Interceptor & Playback Diagnostics Laboratory (ghostflix.st / vidbolt.st)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node test.js"
+  },
+  "keywords": [
+    "ghostflix",
+    "vidbolt",
+    "orion",
+    "dracula",
+    "callisto",
+    "hls",
+    "mp4",
+    "hevc-filter",
+    "streaming",
+    "diagnostics",
+    "playwright"
+  ],
+  "author": "SANMaxworld",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.19.2",
+    "playwright": "^1.49.0"
+  }
+}
